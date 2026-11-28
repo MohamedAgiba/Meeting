@@ -1,0 +1,215 @@
+<div class="demo-wrapper">
+  <!-- Header -->
+  <header class="demo-header">
+    <div class="badge">Angular 22 Interactive Demo</div>
+    <h1>TemplateRef & ngTemplateOutlet Live Workflow</h1>
+    <p class="subtitle">
+      فهم عملي وبصري لكيفية فصل تصميم القالب (Parent) عن منطق التكرار وتزويد البيانات (Child).
+    </p>
+  </header>
+
+  <!-- 1. Architectural Flow Diagram -->
+  <section class="architecture-flow-section">
+    <h2>1. مسار البيانات والقوالب بين الـ Parent والـ Child</h2>
+    <div class="flow-steps-grid">
+      <div class="flow-card">
+        <div class="flow-step-number">Step 1</div>
+        <h3>Parent Component</h3>
+        <p>يملك الـ <code>users</code> ويُعرّف الـ <code>ng-template</code> بالـ Markup المطلوب.</p>
+        <div class="code-pill">&lt;ng-template #userCard ...&gt;</div>
+      </div>
+
+      <div class="flow-arrow">➔</div>
+
+      <div class="flow-card">
+        <div class="flow-step-number">Step 2</div>
+        <h3>Pass TemplateRef</h3>
+        <p>يتم تمرير مرجع القالب كـ <code>&#64;Input()</code> إلى الـ Child.</p>
+        <div class="code-pill">[userTemplate]="userCard"</div>
+      </div>
+
+      <div class="flow-arrow">➔</div>
+
+      <div class="flow-card highlight">
+        <div class="flow-step-number">Step 3 & 4</div>
+        <h3>Child (UserList)</h3>
+        <p>يعمل Loop ويزود الـ <code>ngTemplateOutletContext</code> لكل عنصر بدون معرفة تصميمه.</p>
+        <div class="code-pill">[ngTemplateOutletContext]="&#123; $implicit: user, index: i &#125;"</div>
+      </div>
+
+      <div class="flow-arrow">➔</div>
+
+      <div class="flow-card">
+        <div class="flow-step-number">Step 5, 6 & 7</div>
+        <h3>Template Binding & Render</h3>
+        <p><code>let-user</code> تستلم <code>$implicit</code>، و <code>let-index</code> تستلم <code>index</code> ويُرسم القالب.</p>
+        <div class="code-pill">Rendered DOM</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. The Templates Definitions in Parent -->
+  <!-- Template 1: Card View (Using $implicit with let-user) -->
+  <ng-template #userCard let-user let-index="index">
+    <div class="user-card-template" [class.inactive]="!user.isActive">
+      <div class="card-top-bar">
+        <span class="index-badge">#Index: {{ index }}</span>
+        <span class="status-badge" [class.active]="user.isActive">
+          {{ user.isActive ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+      <div class="user-avatar">{{ user.name[0] }}</div>
+      <h3 class="user-name">{{ user.name }}</h3>
+      <p class="user-role">{{ user.role }}</p>
+      <div class="context-debug-tag">
+        Context: <code>let-user</code> = {{ user.name }} | <code>let-index</code> = {{ index }}
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Template 2: Compact Row View (Using let-person="$implicit" let-position="index") -->
+  <ng-template #userCompact let-person="$implicit" let-position="index">
+    <div class="user-compact-template" [class.inactive]="!person.isActive">
+      <div class="compact-index">{{ position + 1 }}</div>
+      <div class="compact-info">
+        <span class="compact-name">{{ person.name }}</span>
+        <span class="compact-role">({{ person.role }})</span>
+      </div>
+      <div class="compact-status">
+        <span class="status-dot" [class.active]="person.isActive"></span>
+        {{ person.isActive ? 'Online' : 'Offline' }}
+      </div>
+      <div class="context-debug-tag-compact">
+        <code>let-person="$implicit"</code> | <code>let-position="index"</code>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- 3. Side-by-Side Live Demo: Two Different Templates, Same Child Component -->
+  <section class="live-demo-section">
+    <h2>2. تجربة حية: نفس الـ Child Component يُعرض مرتين بقالبين مختلفين تمامًا!</h2>
+    <p class="section-desc">
+      لاحظ أن <code>&lt;app-user-list&gt;</code> لم يتم تغيير سطر كود واحد بداخله، ومع ذلك عرض البيانات بشكلين مختلفين تمامًا.
+    </p>
+
+    <div class="demo-columns">
+      <!-- Column 1: Card Template (Implicit) -->
+      <div class="demo-col">
+        <div class="col-header">
+          <div class="col-title">
+            <span class="view-tag card-tag">الشكل الأول: Card Template</span>
+            <h3>طريقة <code>$implicit</code> الافتراضية</h3>
+          </div>
+          <div class="template-signature">
+            <code>&lt;ng-template #userCard <b>let-user</b> <b>let-index="index"</b>&gt;</code>
+          </div>
+        </div>
+
+        <div class="child-wrapper">
+          <div class="child-tag">&lt;app-user-list [userTemplate]="userCard"&gt;</div>
+          <!-- Actual Child Component Invocation -->
+          <app-user-list [users]="users" [userTemplate]="userCard" />
+        </div>
+      </div>
+
+      <!-- Column 2: Compact Template (Named/Explicit mapping) -->
+      <div class="demo-col">
+        <div class="col-header">
+          <div class="col-title">
+            <span class="view-tag compact-tag">الشكل الثاني: Compact Template</span>
+            <h3>طريقة الربط الصريح بـ <code>$implicit</code></h3>
+          </div>
+          <div class="template-signature">
+            <code>&lt;ng-template #userCompact <b>let-person="$implicit"</b> <b>let-position="index"</b>&gt;</code>
+          </div>
+        </div>
+
+        <div class="child-wrapper">
+          <div class="child-tag">&lt;app-user-list [userTemplate]="userCompact"&gt;</div>
+          <!-- Actual Child Component Invocation -->
+          <app-user-list [users]="users" [userTemplate]="userCompact" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Visual Inspection of Context Delivery (Phase 4) -->
+  <section class="context-trace-section">
+    <h2>3. التتبع البصري لـ Context Delivery خطوة بخطوة</h2>
+    <p class="section-desc">
+      هذا الجدول يوضح بالضبط ماذا يرسل الـ Child في كل لفة (Iteration)، وكيف يستقبلها كل قالب في الـ Parent:
+    </p>
+
+    <div class="trace-table-container">
+      <table class="trace-table">
+        <thead>
+          <tr>
+            <th>Loop Index</th>
+            <th>الـ User في الـ Loop</th>
+            <th>ما يُرسله الـ Child في الـ Context</th>
+            <th>استقبال القالب 1 (Card)</th>
+            <th>استقبال القالب 2 (Compact)</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of users; track u.id; let idx = $index) {
+            <tr>
+              <td>
+                <span class="loop-index-pill">i = {{ idx }}</span>
+              </td>
+              <td>
+                <strong>{{ u.name }}</strong> ({{ u.role }})
+              </td>
+              <td>
+                <pre class="json-code">&#123;
+  $implicit: &#123; name: '{{ u.name }}', role: '{{ u.role }}' &#125;,
+  index: {{ idx }}
+&#125;</pre>
+              </td>
+              <td>
+                <div class="mapping-pill">
+                  <code>let-user</code> ➔ <b>{{ u.name }}</b>
+                </div>
+                <div class="mapping-pill">
+                  <code>let-index="index"</code> ➔ <b>{{ idx }}</b>
+                </div>
+              </td>
+              <td>
+                <div class="mapping-pill alt">
+                  <code>let-person="$implicit"</code> ➔ <b>{{ u.name }}</b>
+                </div>
+                <div class="mapping-pill alt">
+                  <code>let-position="index"</code> ➔ <b>{{ idx }}</b>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. Interactive Experimentation Guide (Phase 5) -->
+  <section class="experiments-section">
+    <h2>4. معمل التجارب والتعديلات المباشرة (Playground Guide)</h2>
+    <div class="experiments-grid">
+      <div class="exp-box">
+        <span class="exp-num">تجربة 1</span>
+        <h4>تغيير شكل القالب دون لمس الـ Child</h4>
+        <p>غيّر أي تنسيق أو أضف عنصرًا جديدًا داخل <code>#userCard</code> في <code>parent.html</code>، وستجد أن <code>UserList</code> لا يعرف ولا يهتم بالتعديل لأنه مجرد Container.</p>
+      </div>
+
+      <div class="exp-box">
+        <span class="exp-num">تجربة 2</span>
+        <h4>تغيير اسم <code>let-user</code></h4>
+        <p>جرب كتابة <code>let-person</code> بدلاً من <code>let-user</code>، ثم استخدم <code>{{ '{{' }} person.name {{ '}}' }}</code>. ستعمل تمامًا لأن أي اسم بدون <code>=</code> يرتبط تلقائيًا بـ <code>$implicit</code>.</p>
+      </div>
+
+      <div class="exp-box">
+        <span class="exp-num">تجربة 3</span>
+        <h4>ماذا لو حذفت <code>[ngTemplateOutletContext]</code>؟</h4>
+        <p>لو مسحت الـ Context من <code>user-list.html</code>، سيظل القالب يُرسم ولكن <code>user</code> سيكون <code>undefined</code> وستحصل على خطأ في القالب عند قراءة <code>user.name</code>!</p>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,10 @@
+<div class="user-list-wrapper">
+  @for (user of users; track user.id; let i = $index) {
+    <div class="template-outlet-item">
+      <ng-container
+        [ngTemplateOutlet]="userTemplate"
+        [ngTemplateOutletContext]="{ $implicit: user, index: i }"
+      />
+    </div>
+  }
+</div>
